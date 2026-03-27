@@ -1,0 +1,35 @@
+{
+  "name": "stella-marketplace",
+  "description": "Local marketplace metadata for the STELLA CLI plugin wrappers.",
+  "version": "0.1.0",
+  "owner": {
+    "name": "STELLA Maintainers",
+    "email": "support@stella.tools"
+  },
+  "pluginRoot": "./plugins",
+  "plugins": [
+    {
+      "name": "stella",
+      "source": "./plugins/stella",
+      "description": "Agent-first astrology CLI wrapper with validation-first workflows and reference-only doctrine boundaries.",
+      "version": "0.1.0",
+      "author": {
+        "name": "STELLA Maintainers",
+        "email": "support@stella.tools"
+      },
+      "homepage": "https://github.com/Mezee/stella-plugin",
+      "repository": "https://github.com/Mezee/stella-plugin",
+      "license": "MIT",
+      "keywords": [
+        "astrology",
+        "cli",
+        "claude-code",
+        "codex",
+        "agents",
+        "validation",
+        "stella"
+      ],
+      "category": "productivity"
+    }
+  ]
+}

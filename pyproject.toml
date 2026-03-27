@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stella-cli"
+version = "0.1.0"
+description = "STELLA command-line interface for Kerykeion and ephemeris workflows"
+requires-python = ">=3.11"
+dependencies = [
+  "kerykeion",
+  "pyswisseph",
+  "typer",
+]
+
+[project.scripts]
+stella = "stella_cli.main:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["stella_cli*", "tools*"]

@@ -1,0 +1,21 @@
+{
+  "name": "stella",
+  "version": "0.1.0",
+  "description": "Claude Code plugin wrapper for the STELLA astrology CLI with validation-first workflows and reference-only doctrine boundaries.",
+  "author": {
+    "name": "STELLA Maintainers",
+    "email": "support@stella.tools",
+    "url": "https://github.com/Mezee/stella-plugin"
+  },
+  "homepage": "https://github.com/Mezee/stella-plugin",
+  "repository": "https://github.com/Mezee/stella-plugin",
+  "license": "MIT",
+  "keywords": [
+    "astrology",
+    "cli",
+    "claude-code",
+    "agents",
+    "validation",
+    "stella"
+  ]
+}

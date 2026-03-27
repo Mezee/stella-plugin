@@ -1,0 +1,37 @@
+{
+  "name": "stella",
+  "version": "0.1.0",
+  "description": "Local Codex plugin for the STELLA astrology CLI with validation-first operational workflows and reference-only doctrine skills.",
+  "author": {
+    "name": "STELLA Maintainers",
+    "email": "support@stella.tools"
+  },
+  "license": "MIT",
+  "keywords": [
+    "astrology",
+    "cli",
+    "agents",
+    "validation",
+    "stella"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "STELLA",
+    "shortDescription": "Validation-first astrology workflows with explicit doctrine boundaries.",
+    "longDescription": "STELLA packages the existing stella CLI as a local Codex plugin with operational agent workflows for supported chart tasks and reference-only doctrine skills for chart types that are not yet tool-backed.",
+    "developerName": "STELLA Maintainers",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Generate a natal chart with stella and summarize the key placements.",
+      "Run a validation-first astrology workflow using the STELLA CLI.",
+      "Use STELLA skills to analyze a chart with normalized JSON outputs."
+    ],
+    "brandColor": "#0F766E",
+    "composerIcon": "./assets/stella-user-logo.png",
+    "logo": "./assets/stella-user-logo.png"
+  }
+}
