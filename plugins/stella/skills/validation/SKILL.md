@@ -1,6 +1,6 @@
 ---
 name: validation
-description: "Validate structured astrology claims against a normalized Stella chart payload. Blocking step before final output."
+description: "Validate structured astrology claims against a normalized Stella chart payload. Blocking shared contract for Codex, Claude, and shell workflows."
 load_pattern:
   always: "chart payload JSON + claims array"
 ---
@@ -9,7 +9,7 @@ load_pattern:
 
 ## Purpose
 
-Validate agent-generated claims against the current Stella CLI JSON surface. This skill is blocking: if validation fails, the agent must fix the claims and re-run validation before responding.
+Validate agent-generated claims against the current Stella CLI JSON surface. This skill is the shared blocking contract across Codex, Claude, and plain CLI workflows: if validation fails, the agent must fix the claims and re-run validation before responding.
 
 ## Tool Surface
 
@@ -33,6 +33,13 @@ The CLI returns normalized JSON with:
 - `type=validate`
 - `result.summary.validation_status`
 - per-claim validation details
+
+This skill is the portable workflow gate. It does not depend on a separate plugin command layer.
+
+Codex note:
+
+- Codex may also install a Bash hook reminder for `stella` commands.
+- That hook is additive only and never replaces this shared validation contract.
 
 ## Required Inputs
 

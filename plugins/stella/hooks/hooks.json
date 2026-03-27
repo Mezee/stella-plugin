@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 __STELLA_HOOK_SCRIPT__",
+            "statusMessage": "STELLA validation reminder"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 __STELLA_HOOK_SCRIPT__",
+            "statusMessage": "Checking STELLA validation flow"
+          }
+        ]
+      }
+    ]
+  }
+}

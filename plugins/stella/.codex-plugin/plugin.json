@@ -1,7 +1,7 @@
 {
   "name": "stella",
-  "version": "0.1.0",
-  "description": "Local Codex plugin for the STELLA astrology CLI with validation-first operational workflows and reference-only doctrine skills.",
+  "version": "0.2.0",
+  "description": "Local Codex plugin for the STELLA astrology CLI with specialty workflow skills, tradition agents, skill-local references, and validation-first guardrails.",
   "author": {
     "name": "STELLA Maintainers",
     "email": "support@stella.tools"
@@ -17,8 +17,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "STELLA",
-    "shortDescription": "Validation-first astrology workflows with explicit doctrine boundaries.",
-    "longDescription": "STELLA packages the existing stella CLI as a local Codex plugin with operational agent workflows for supported chart tasks and reference-only doctrine skills for chart types that are not yet tool-backed.",
+    "shortDescription": "CLI-first astrology workflows with tradition agents and validation guardrails.",
+    "longDescription": "STELLA packages the stella CLI as a local Codex plugin built around direct chart commands, doctrine-aware tradition agents, a specialty Hellenistic workflow skill, and a portable validation skill with optional Codex Bash hook reminders.",
     "developerName": "STELLA Maintainers",
     "category": "Productivity",
     "capabilities": [
@@ -26,9 +26,9 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Generate a natal chart with stella and summarize the key placements.",
-      "Run a validation-first astrology workflow using the STELLA CLI.",
-      "Use STELLA skills to analyze a chart with normalized JSON outputs."
+      "Run direct STELLA chart commands, use the matching tradition agent for doctrine, and validate final claims.",
+      "Use the hellenistic skill for electional, horary, or mundane specialty workflows, then validate any CLI-backed claims.",
+      "Treat natal and synastry as direct CLI workflows supported by tradition agents rather than duplicate plugin skills."
     ],
     "brandColor": "#0F766E",
     "composerIcon": "./assets/stella-user-logo.png",

@@ -23,6 +23,10 @@ That installs:
 - the shared `plugins/stella` wrapper bundle
 - a Codex plugin manifest
 - a Claude Code plugin manifest and marketplace catalog
+- workflow skills for validation and a consolidated Hellenistic specialty workflow
+- tradition agents for Hellenistic, Modern, and Arabic guidance
+- skill-local reference folders for non-entrypoint doctrine material
+- a Codex-only Bash hook reminder for validation-first workflows
 - a one-command installer for the CLI and both plugin ecosystems
 - a repeatable quality harness for runtime and packaging checks
 
@@ -32,6 +36,27 @@ That installs:
 - give agents a stable chart context block instead of brittle prose scraping
 - validate structured astrology claims before returning a final answer
 - reuse the same CLI runtime from shell, Codex, Claude Code, and other command-capable agents
+
+## Architecture
+
+STELLA is organized as one runtime plus thin ecosystem wrappers:
+
+1. workflow skills define the outcome
+2. direct `stella` CLI commands acquire natal, synastry, context, lot, and timing payloads
+3. plugin agents supply doctrine and technique emphasis
+4. workflow skills are used only when the plugin adds multi-step structure beyond a single CLI call
+5. validation blocks unsupported or incorrect claims before final output
+
+Codex can also install a Bash hook reminder that nudges agents toward `stella validate claims`, but the hook is additive only. The portable validation contract still lives in the shared `validation` skill and CLI command.
+
+For natal and synastry work, the plugin now uses direct CLI calls plus the tradition agents:
+
+- `stella chart natal --house-system whole_sign` -> Hellenistic or Arabic
+- `stella chart natal --house-system placidus` -> Modern
+- `stella chart synastry --house-system whole_sign` -> Hellenistic framing
+- `stella chart synastry --house-system placidus` -> Modern framing
+
+That keeps house-system and tradition separation visible without duplicating the CLI as plugin skills.
 
 ## Install
 
@@ -97,14 +122,16 @@ printf '%s\n' '{"chart":'\"$(cat chart.json)\"',"claims":[{"type":"ruler","subje
 
 - normalized JSON outputs for agent consumption
 - validation-first workflows instead of unchecked astrological prose
-- explicit operational vs reference-only skill boundaries
+- explicit workflow-vs-reference boundaries
 - one runtime surface across multiple agent ecosystems
 
 ## Plugin Wrappers
 
 - Codex wrapper: `plugins/stella/.codex-plugin/plugin.json`
 - Claude Code wrapper: `plugins/stella/.claude-plugin/plugin.json`
+- Shared agents: `plugins/stella/agents`
 - Shared skills: `plugins/stella/skills`
+- Hellenistic references: `plugins/stella/skills/hellenistic/references`
 
 Both wrappers package the same doctrine boundaries and the same CLI-backed workflows. The plugin layer changes by ecosystem; the execution engine does not.
 
@@ -117,8 +144,9 @@ python3 scripts/check_stella_plugin_quality.py
 This verifies:
 
 - Codex and Claude wrapper manifests
-- shared skill taxonomy and doctrine boundaries
+- shared agent, skill, and validation taxonomy
+- Codex hook template and installed Bash hook reminder where present
 - CLI discoverability
-- natal, validation, and synastry workflows
+- natal, context, transit, validation, and synastry workflows
 - installed Codex and Claude wrapper sync where present
 - local marketplace registration

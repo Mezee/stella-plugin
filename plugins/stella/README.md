@@ -1,97 +1,82 @@
 # STELLA Plugin Wrappers
 
-STELLA packages the existing `stella` CLI as shared plugin wrappers for Codex and Claude Code, while keeping the runtime and skill taxonomy identical across both ecosystems.
+STELLA is organized as a Codex-first plugin with a thin skill surface: direct chart acquisition stays in the CLI, tradition agents hold doctrine and technique emphasis, and skills are reserved for genuine multi-step workflows.
 
 ## What This Plugin Exposes
 
-- the existing `stella` command as the runtime surface
-- operational skills that map cleanly to the current CLI
-- reference-only doctrine skills for unsupported chart types
-- validation-first chart workflows built around normalized JSON outputs
-- parallel wrapper manifests for Codex and Claude Code
+- the `stella` CLI as the only execution engine
+- a consolidated Hellenistic specialty workflow skill plus the shared validation skill
+- plugin agents that hold tradition-specific doctrine and technique guidance
+- skill-local references that load on demand
+- a shared validation contract plus a Codex-only Bash hook reminder
 
-## Core CLI Surface
+## Codex Skills
 
-```bash
-stella chart natal --compact
-stella chart context --compact
-stella timing transits --compact
-stella validate claims --compact
-```
+- `hellenistic`
+- `validation`
+
+These are the only public skills. Direct natal and synastry acquisition stays in the CLI; skills exist only where the plugin adds real workflow structure.
+
+## Required CLI
+
+- `stella chart natal`
+- `stella chart context`
+- `stella chart synastry`
+- `stella timing transits`
+- `stella chart solar-return`
+- `stella chart lunar-return`
+- `stella arabic lots`
+- `stella validate claims`
+
+The skills reference these CLI calls directly. There is no separate plugin command taxonomy anymore.
+
+## Agents
+
+- `hellenistic`
+- `modern`
+- `arabic`
+
+The agents are where tradition-specific technique emphasis lives. The Hellenistic agent contains natal, synastry, electional, horary, and mundane guidance sections instead of splitting those into separate agent files.
+
+## Skill References
+
+- `skills/hellenistic/references/`
+
+References stay bundled with the skills that use them. They support the Hellenistic specialty skill and the tradition agents, but they are not plugin entrypoints themselves.
+
+## Validation
+
+- Shared contract: `skills/validation/SKILL.md`
+- Codex-only automation: `hooks/hooks.json` + `hooks/validate_stella_bash.py`
+
+The hook is additive. It reminds Codex Bash workflows to run `stella validate claims`, but it does not replace the shared validation skill or create false parity for Claude.
+
+## Flow
+
+1. A Codex workflow skill defines the outcome.
+2. Direct CLI calls acquire natal, synastry, context, lot, and timing payloads.
+3. A tradition agent supplies doctrine and technique guidance.
+4. Use a skill only when the workflow genuinely spans multiple steps beyond a single CLI call.
+5. `validation` blocks unsupported or incorrect claims.
 
 ## Installation
 
-From a local clone of this repo:
+From the repo root:
 
 ```bash
-./scripts/install_stella_plugin.sh
+bash scripts/install_stella_plugin.sh
 ```
 
-From a hosted git repo:
+The installer:
 
-```bash
-./scripts/install_stella_plugin.sh --repo https://github.com/OWNER/REPO.git
-```
-
-What the installer does:
-
-- creates a managed virtualenv for STELLA
-- installs the `stella-cli` package and launcher
-- installs the Codex wrapper into `~/plugins/stella`
-- installs the Claude wrapper into `~/.claude/plugins/marketplaces/stella-marketplace/plugins/stella` when Claude is present or explicitly requested
-- creates or updates the local Codex and Claude marketplace metadata
-- runs smoke checks and the plugin quality harness by default
-
-Target selection:
-
-```bash
-./scripts/install_stella_plugin.sh --codex-only
-./scripts/install_stella_plugin.sh --claude-only
-./scripts/install_stella_plugin.sh --all
-```
-
-## Operational Skills
-
-- `arabic-lots`
-- `arabic-natal`
-- `hellenistic-natal`
-- `hellenistic-techniques`
-- `modern-natal`
-- `modern-synastry`
-- `modern-techniques`
-- `validation`
-
-These are safe to use as live agent workflows because they map to the current STELLA CLI surface or to doctrine that is explicitly bounded by current commands.
-
-## Reference-Only Skills
-
-- `hellenistic-electional`
-- `hellenistic-horary`
-- `hellenistic-mundane`
-
-These remain in the plugin for educational value, but they are doctrine-only. They must not be used to produce computed chart judgments, ranked recommendations, or validated verdicts unless matching STELLA commands are added later.
-
-## Skill Audit Checklist
-
-Before treating a skill as operational, check:
-
-- does it map to an actual STELLA command?
-- can STELLA validate the types of claims it encourages?
-- does it instruct the agent to recommend a concrete chart judgment without computation?
-
-If the answer to the last question is yes, the skill must be marked reference-only.
+- installs the CLI runtime
+- installs Codex and Claude wrappers
+- installs the Codex Bash hook config when Codex is installed
+- updates local marketplace metadata
+- runs the plugin quality harness unless skipped
 
 ## Notes
 
-- Vedic skills are intentionally excluded from this plugin version until they are updated to the same CLI-compliant contract.
-- The `stella` CLI remains the execution engine. These wrappers add packaging, discoverability, and reusable skill routing for Codex and Claude Code.
-
-## Quality Check
-
-Run the repeatable plugin QA harness from the repo root:
-
-```bash
-python3 scripts/check_stella_plugin_quality.py
-```
-
-This checks plugin packaging, doctrine boundaries, CLI discoverability, core natal and validation workflows, installed-plugin sync, and currently surfaces any broken promised workflows as explicit failures.
+- Vedic skills remain excluded from this plugin version.
+- Natal and synastry are no longer duplicated as plugin skills.
+- Technique guidance now lives in the agent docs, and detailed reference material now lives under the relevant skill folders.

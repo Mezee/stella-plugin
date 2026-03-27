@@ -16,6 +16,8 @@ Options:
                                 Default: $HOME/plugins
   --marketplace PATH            Codex marketplace manifest path.
                                 Default: $HOME/.agents/plugins/marketplace.json
+  --codex-hooks PATH            Codex hooks config path.
+                                Default: $HOME/.codex/hooks.json
   --claude-marketplace-root PATH
                                 Claude marketplace install root.
                                 Default: $HOME/.claude/plugins/marketplaces/stella-marketplace
@@ -34,14 +36,20 @@ Examples:
 EOF
 }
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DEFAULT_SOURCE_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+if [[ -n "${BASH_SOURCE[0]-}" ]]; then
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  DEFAULT_SOURCE_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+else
+  SCRIPT_DIR=""
+  DEFAULT_SOURCE_DIR=""
+fi
 
 SOURCE_DIR=""
 REPO_URL=""
 MANAGED_ROOT="${HOME}/.local/share/stella-cli"
 PLUGIN_ROOT="${HOME}/plugins"
 MARKETPLACE_PATH="${HOME}/.agents/plugins/marketplace.json"
+CODEX_HOOKS_PATH="${HOME}/.codex/hooks.json"
 CLAUDE_MARKETPLACE_ROOT="${HOME}/.claude/plugins/marketplaces/stella-marketplace"
 CLAUDE_SETTINGS_PATH="${HOME}/.claude/settings.json"
 SKIP_QUALITY_CHECK=0
@@ -67,6 +75,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --marketplace)
       MARKETPLACE_PATH="$2"
+      shift 2
+      ;;
+    --codex-hooks)
+      CODEX_HOOKS_PATH="$2"
       shift 2
       ;;
     --claude-marketplace-root)
@@ -194,6 +206,11 @@ if [[ ! -f "${SOURCE_DIR}/.claude-plugin/marketplace.json" ]]; then
   exit 1
 fi
 
+if [[ ! -f "${SOURCE_DIR}/plugins/stella/hooks/hooks.json" ]]; then
+  echo "Could not find the Codex hooks template in: ${SOURCE_DIR}/plugins/stella/hooks/hooks.json" >&2
+  exit 1
+fi
+
 echo "Installing from source: ${SOURCE_DIR}"
 echo "${CLAUDE_MODE_NOTE}"
 
@@ -224,7 +241,7 @@ chmod +x "${LOCAL_BIN_DIR}/stella"
 
 install_codex() {
   echo "Installing Codex wrapper into ${CODEX_PLUGIN_DEST}"
-  mkdir -p "${PLUGIN_ROOT}" "$(dirname "${MARKETPLACE_PATH}")"
+  mkdir -p "${PLUGIN_ROOT}" "$(dirname "${MARKETPLACE_PATH}")" "$(dirname "${CODEX_HOOKS_PATH}")"
   rsync -a --delete "${SOURCE_DIR}/plugins/stella/" "${CODEX_PLUGIN_DEST}/"
 
   echo "Updating Codex marketplace manifest at ${MARKETPLACE_PATH}"
@@ -265,6 +282,49 @@ else:
     plugins.append(entry)
 
 marketplace_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+PY
+
+  echo "Updating Codex hook config at ${CODEX_HOOKS_PATH}"
+  CODEX_HOOKS_PATH_ENV="${CODEX_HOOKS_PATH}" CODEX_PLUGIN_DEST_ENV="${CODEX_PLUGIN_DEST}" python3 - <<'PY'
+import json
+import os
+from pathlib import Path
+
+hooks_path = Path(os.environ["CODEX_HOOKS_PATH_ENV"])
+plugin_dest = Path(os.environ["CODEX_PLUGIN_DEST_ENV"])
+hooks_path.parent.mkdir(parents=True, exist_ok=True)
+
+if hooks_path.exists():
+    data = json.loads(hooks_path.read_text(encoding="utf-8"))
+else:
+    data = {"hooks": {}}
+
+command = f'python3 "{plugin_dest / "hooks" / "validate_stella_bash.py"}"'
+hooks = data.setdefault("hooks", {})
+
+def upsert(event_name: str, status_message: str) -> None:
+    desired = {
+        "matcher": "Bash",
+        "hooks": [
+            {
+                "type": "command",
+                "command": command,
+                "statusMessage": status_message,
+            }
+        ],
+    }
+    entries = hooks.setdefault(event_name, [])
+    for index, entry in enumerate(entries):
+        for hook in entry.get("hooks", []):
+            if hook.get("command") == command:
+                entries[index] = desired
+                return
+    entries.append(desired)
+
+upsert("PreToolUse", "STELLA validation reminder")
+upsert("PostToolUse", "Checking STELLA validation flow")
+
+hooks_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 PY
 }
 
